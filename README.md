@@ -1,5 +1,7 @@
 # Millrace
 
+**Author:** [Wes Morosan](https://github.com/WesMorosan) · **Built with:** JavaScript, Node.js, no dependencies
+
 Automates recurring spreadsheet work. You connect steps on a board to clean, match, check and summarize files, and the same flow then runs in the browser, from the command line, or whenever a new file arrives. Files never leave the computer.
 
 ![The Millrace editor with a flow, a learned rule and a table](docs/millrace.webp)
@@ -69,3 +71,8 @@ node bench.mjs   # the invoice flow with 180,000 rows
 ## Limits
 
 Millrace reads CSV, TSV and simple JSON files and holds them in memory. It works on files and does not operate other programs or online services.
+
+## References
+
+1. S. Gulwani. [*Automating String Processing in Spreadsheets Using Input-Output Examples*](https://doi.org/10.1145/1926385.1926423). POPL 2011
+2. W. E. Winkler. *String Comparator Metrics and Enhanced Decision Rules in the Fellegi-Sunter Model of Record Linkage*. American Statistical Association, 1990
