@@ -1,0 +1,151 @@
+{
+ "name": "Merge two contact lists",
+ "steps": [
+  {
+   "id": "a",
+   "op": "source",
+   "x": 0,
+   "y": 0,
+   "title": "Newsletter signups",
+   "file": "signups.csv"
+  },
+  {
+   "id": "b",
+   "op": "source",
+   "x": 0,
+   "y": 1,
+   "title": "Member list",
+   "file": "members.csv"
+  },
+  {
+   "id": "b2",
+   "op": "pick",
+   "from": [
+    "b"
+   ],
+   "x": 1,
+   "y": 1,
+   "title": "Use the same headings",
+   "cols": [
+    "Full name=Name",
+    "E-mail=Email",
+    "City"
+   ]
+  },
+  {
+   "id": "all",
+   "op": "stack",
+   "from": [
+    "a",
+    "b2"
+   ],
+   "x": 2,
+   "y": 0,
+   "title": "Put them together"
+  },
+  {
+   "id": "tidy",
+   "op": "clean",
+   "from": [
+    "all"
+   ],
+   "x": 3,
+   "y": 0,
+   "title": "Same style everywhere",
+   "cols": [
+    {
+     "col": "Name",
+     "as": "title"
+    },
+    {
+     "col": "Email",
+     "as": "lower"
+    },
+    {
+     "col": "Joined",
+     "as": "date"
+    }
+   ]
+  },
+  {
+   "id": "one",
+   "op": "dedupe",
+   "from": [
+    "tidy"
+   ],
+   "x": 4,
+   "y": 0,
+   "title": "One row per person",
+   "keys": [
+    "Name"
+   ],
+   "near": 0.95
+  },
+  {
+   "id": "ok",
+   "op": "check",
+   "from": [
+    "one"
+   ],
+   "x": 5,
+   "y": 0,
+   "title": "Check the address",
+   "rules": [
+    {
+     "expr": "isemail(Email)",
+     "say": "Email address is missing or wrong"
+    }
+   ]
+  },
+  {
+   "id": "hi",
+   "op": "example",
+   "from": [
+    "ok"
+   ],
+   "x": 6,
+   "y": 0,
+   "title": "Make a greeting",
+   "to": "Greeting",
+   "look": [
+    "Name"
+   ],
+   "examples": [
+    {
+     "row": {
+      "Name": "Amara Okafor"
+     },
+     "out": "Hello Amara,"
+    },
+    {
+     "row": {
+      "Name": "Elif Haddad"
+     },
+     "out": "Hello Elif,"
+    }
+   ]
+  },
+  {
+   "id": "out",
+   "op": "output",
+   "from": [
+    "hi"
+   ],
+   "x": 7,
+   "y": 0,
+   "title": "Clean list",
+   "file": "contacts-clean.csv"
+  },
+  {
+   "id": "fix",
+   "op": "output",
+   "from": [
+    "ok:bad"
+   ],
+   "x": 6,
+   "y": 1,
+   "title": "People to ask",
+   "file": "to-ask.csv"
+  }
+ ]
+}

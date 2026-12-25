@@ -1,0 +1,112 @@
+{
+ "name": "Where did the money go?",
+ "steps": [
+  {
+   "id": "bank",
+   "op": "source",
+   "x": 0,
+   "y": 0,
+   "title": "Bank statement",
+   "file": "statement.csv"
+  },
+  {
+   "id": "tidy",
+   "op": "clean",
+   "from": [
+    "bank"
+   ],
+   "x": 1,
+   "y": 0,
+   "title": "Read the dates",
+   "cols": [
+    {
+     "col": "Date",
+     "as": "date"
+    }
+   ]
+  },
+  {
+   "id": "spent",
+   "op": "filter",
+   "from": [
+    "tidy"
+   ],
+   "x": 2,
+   "y": 0,
+   "title": "Money out only",
+   "expr": "Debit > 0"
+  },
+  {
+   "id": "kind",
+   "op": "formula",
+   "from": [
+    "spent"
+   ],
+   "x": 3,
+   "y": 0,
+   "title": "Choose a category",
+   "to": "Category",
+   "expr": "if(contains(Payee, \"grocery\", \"market\"), \"Groceries\", if(contains(Payee, \"coffee\", \"noodle\"), \"Eating out\", if(contains(Payee, \"transit\", \"oil\"), \"Transport\", if(contains(Payee, \"power\", \"streamflix\"), \"Bills\", \"Other\"))))"
+  },
+  {
+   "id": "month",
+   "op": "formula",
+   "from": [
+    "kind"
+   ],
+   "x": 4,
+   "y": 0,
+   "title": "Which month",
+   "to": "Month",
+   "expr": "month(Date)"
+  },
+  {
+   "id": "sum",
+   "op": "group",
+   "from": [
+    "month"
+   ],
+   "x": 5,
+   "y": 0,
+   "title": "Add it up",
+   "by": [
+    "Month",
+    "Category"
+   ],
+   "aggs": [
+    {
+     "col": "Debit",
+     "fn": "sum",
+     "as": "Spent"
+    },
+    {
+     "fn": "count",
+     "as": "Payments"
+    }
+   ]
+  },
+  {
+   "id": "sort",
+   "op": "sort",
+   "from": [
+    "sum"
+   ],
+   "x": 6,
+   "y": 0,
+   "title": "Largest first",
+   "col": "Spent",
+   "down": true
+  },
+  {
+   "id": "out",
+   "op": "output",
+   "from": [
+    "sort"
+   ],
+   "x": 7,
+   "y": 0,
+   "title": "Spending report",
+   "file": "spending.csv"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{ "name": "millrace", "version": "1.0.0", "private": true, "type": "module", "bin": { "millrace": "millrace.mjs" }, "engines": { "node": ">=20" }, "scripts": { "test": "node --test", "bench": "node bench.mjs" } }

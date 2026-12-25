@@ -1,0 +1,221 @@
+{
+ "name": "Which invoices are still unpaid?",
+ "steps": [
+  {
+   "id": "inv",
+   "op": "source",
+   "x": 0,
+   "y": 0,
+   "title": "Invoices",
+   "file": "invoices.csv"
+  },
+  {
+   "id": "bank",
+   "op": "source",
+   "x": 0,
+   "y": 1,
+   "title": "Bank export",
+   "file": "bank.csv"
+  },
+  {
+   "id": "tidy",
+   "op": "clean",
+   "from": [
+    "inv"
+   ],
+   "x": 1,
+   "y": 0,
+   "title": "Fix names, dates, money",
+   "cols": [
+    {
+     "col": "Customer",
+     "as": "title"
+    },
+    {
+     "col": "Issued",
+     "as": "date"
+    },
+    {
+     "col": "Due",
+     "as": "date"
+    },
+    {
+     "col": "Amount",
+     "as": "number"
+    }
+   ]
+  },
+  {
+   "id": "ref",
+   "op": "example",
+   "from": [
+    "bank"
+   ],
+   "x": 1,
+   "y": 1,
+   "title": "Find the invoice number",
+   "to": "Invoice",
+   "look": [
+    "Description"
+   ],
+   "examples": [
+    {
+     "row": {
+      "Description": "ACH CREDIT HARBOR INV-1042"
+     },
+     "out": "INV-1042"
+    },
+    {
+     "row": {
+      "Description": "WIRE IN QUILL INV-1055"
+     },
+     "out": "INV-1055"
+    }
+   ]
+  },
+  {
+   "id": "ok",
+   "op": "check",
+   "from": [
+    "tidy"
+   ],
+   "x": 2,
+   "y": 0,
+   "title": "Set aside bad rows",
+   "rules": [
+    {
+     "expr": "Amount > 0",
+     "say": "Amount is missing"
+    },
+    {
+     "expr": "not blank(Due)",
+     "say": "Due date is missing"
+    }
+   ]
+  },
+  {
+   "id": "paid",
+   "op": "group",
+   "from": [
+    "ref"
+   ],
+   "x": 2,
+   "y": 1,
+   "title": "Add up part payments",
+   "by": [
+    "Invoice"
+   ],
+   "aggs": [
+    {
+     "col": "Amount",
+     "fn": "sum",
+     "as": "Paid"
+    }
+   ]
+  },
+  {
+   "id": "match",
+   "op": "join",
+   "from": [
+    "ok",
+    "paid"
+   ],
+   "x": 3,
+   "y": 0,
+   "title": "Match payments",
+   "left": [
+    "Invoice"
+   ],
+   "right": [
+    "Invoice"
+   ],
+   "kind": "left"
+  },
+  {
+   "id": "rest",
+   "op": "formula",
+   "from": [
+    "match"
+   ],
+   "x": 4,
+   "y": 0,
+   "title": "What is left to pay",
+   "to": "Open",
+   "expr": "round(Amount - coalesce(Paid, 0), 2)"
+  },
+  {
+   "id": "open",
+   "op": "filter",
+   "from": [
+    "rest"
+   ],
+   "x": 5,
+   "y": 0,
+   "title": "Keep unpaid",
+   "expr": "Open > 0"
+  },
+  {
+   "id": "who",
+   "op": "group",
+   "from": [
+    "open"
+   ],
+   "x": 6,
+   "y": 0,
+   "title": "Total per customer",
+   "by": [
+    "Customer"
+   ],
+   "aggs": [
+    {
+     "fn": "count",
+     "as": "Invoices"
+    },
+    {
+     "col": "Open",
+     "fn": "sum",
+     "as": "Owed"
+    },
+    {
+     "col": "Due",
+     "fn": "min",
+     "as": "Oldest due date"
+    }
+   ]
+  },
+  {
+   "id": "top",
+   "op": "sort",
+   "from": [
+    "who"
+   ],
+   "x": 7,
+   "y": 0,
+   "title": "Largest first",
+   "col": "Owed",
+   "down": true
+  },
+  {
+   "id": "out",
+   "op": "output",
+   "from": [
+    "top"
+   ],
+   "x": 8,
+   "y": 0,
+   "title": "Reminders to send",
+   "file": "reminders.csv"
+  },
+  {
+   "id": "fix",
+   "op": "output",
+   "from": [
+    "ok:bad"
+   ],
+   "x": 3,
+   "y": 1,
+   "title": "Rows to fix by hand",
+   "file": "to-fix.csv"
+  }
+ ]
+}

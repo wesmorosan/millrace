@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Millrace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<div class="page-top"><h1>Millrace</h1><p class="intro">Clean, match, check and summarize spreadsheet files with a flow of connected steps. Files stay on this computer.</p></div>
+<figure class="lab wide"><div class="lab-body" id="editor"></div></figure>
+</main>
+<script type="module">
+import editor from './demos/millrace-app.js';
+editor(document.getElementById('editor'), { wide: 'yes' });
+</script>
+</body>
+</html>
