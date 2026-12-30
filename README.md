@@ -1,23 +1,27 @@
 # Millrace
 
-**Author:** [Wes Morosan](https://github.com/WesMorosan) · **Built with:** JavaScript, Node.js, no dependencies
-
-Automates recurring spreadsheet work. You connect steps on a board to clean, match, check and summarize files, and the same flow then runs in the browser, from the command line, or whenever a new file arrives. Files never leave the computer.
-
 ![The Millrace editor with a flow, a learned rule and a table](docs/millrace.webp)
+
+`JavaScript` · `Node.js` · `No dependencies`
+
+For the spreadsheet chores you end up redoing every week. Wire steps together on a board to clean, match, check and summarize files, then run the same flow in the browser, from the command line or whenever a new file shows up. Everything stays on your machine.
 
 ## Features
 
-- **Visual editor** with live data at every step
-- **Rules from examples:** type the result you want for a few rows, and Millrace finds the simplest rule that produces it
-- **Incremental execution:** only the steps affected by a change run again
-- **Row-level lineage:** every result row can be traced to the lines of the files it came from
-- **Checks** that set suspicious rows aside instead of passing them on
-- **No dependencies**
+- Visual editor with live data at every step
+- Rules from examples: type the output for a few rows and it finds the simplest rule that fits
+- Only the steps affected by a change run again
+- Every result row can be traced back to lines in the source files
+- Checks that set suspicious rows aside
 
-## Get started
+## Getting started
 
-Node.js 20 or later is needed for the command line tool. The editor needs a browser and any local web server.
+```sh
+git clone https://github.com/wesmorosan/millrace
+cd millrace
+```
+
+The command line tool needs Node.js 20+. The editor only needs a browser and any local web server.
 
 **Editor**
 
@@ -68,7 +72,7 @@ node bench.mjs   # the invoice flow with 180,000 rows
 | `web/` | The editor |
 | `samples.js`, `examples/` | Three sample flows. All data in them is invented |
 
-## Limits
+## Known issues
 
 Millrace reads CSV, TSV and simple JSON files and holds them in memory. It works on files and does not operate other programs or online services.
 
@@ -76,3 +80,7 @@ Millrace reads CSV, TSV and simple JSON files and holds them in memory. It works
 
 1. S. Gulwani. [*Automating String Processing in Spreadsheets Using Input-Output Examples*](https://doi.org/10.1145/1926385.1926423). POPL 2011
 2. W. E. Winkler. *String Comparator Metrics and Enhanced Decision Rules in the Fellegi-Sunter Model of Record Linkage*. American Statistical Association, 1990
+
+## License
+
+[MIT](LICENSE)
